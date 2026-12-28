@@ -1,0 +1,19 @@
+# scopusid 0.2.1
+
+* New vignette, `vignette("worked-example")`, with two real articles and an
+  explanation of all the results that `links_to_scopus()` can return.
+* The examples use an article verified to be in Scopus.
+
+# scopusid 0.2.0
+
+* New vignette, `vignette("api-key")`, on how to get and install an Elsevier API
+  key and on the need for an institutional Scopus subscription.
+* `curl` and `jsonlite` replace `httr2`: the package now installs 3 packages
+  from CRAN instead of 15.
+* `fetch_record()`, `fetch_records()` and `links_to_scopus()` have an explicit
+  `insttoken` argument in place of `...`. The API address can no longer be
+  changed.
+
+# scopusid 0.1.0
+
+* First version.

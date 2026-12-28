@@ -1,0 +1,152 @@
+---
+title: "Getting and installing an Elsevier API key"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting and installing an Elsevier API key}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+`scopusid` asks Scopus, a commercial database owned by Elsevier, for the record
+of each document. To do so you need two things:
+
+1. **an institution that subscribes to Scopus**, with which you are affiliated;
+2. **an API key**, a personal code that identifies you to Elsevier's servers.
+
+The key is free and takes a few minutes to create. The subscription is what
+gives you access to the data, and only your institution can provide it. Check
+that first.
+
+This guide reflects Elsevier's pages as they were in October 2026.
+
+## Before you start: does your institution subscribe to Scopus?
+
+Anyone can register and create a key, so having one proves nothing: Elsevier
+opens the data only to customers and approved partners. For a researcher, this
+means belonging to a university, research centre or other body that pays for
+Scopus.
+
+To find out whether yours does:
+
+- open <https://www.scopus.com> from a computer on your institution's network
+  and see whether you can search for documents;
+- or ask your library, or whoever manages electronic resources.
+
+A subscription to ScienceDirect, where the articles are, is a separate product
+and does not imply one to Scopus.
+
+If your institution does not subscribe, `scopusid` can still extract PIIs from
+links with `extract_pii()`, which needs no key, but it cannot retrieve Scopus
+IDs. Your library or Elsevier can tell you which options you have.
+
+The free use of the API is also limited to non-commercial research. Companies
+need a specific licence from Elsevier.
+
+## Create the key
+
+1. Go to <https://dev.elsevier.com> and choose **I want an API Key**.
+2. Sign in. An account you already use for Scopus or ScienceDirect works here
+   too. If you have none, register with your institutional email address.
+3. Choose **Create API Key** and fill in the form:
+    - **Label**: any name that helps you recognise the key, such as `scopusid`;
+    - **Website URL**: your own page or that of your institution.
+4. Read the service agreement and, if you agree, accept it.
+5. Copy the key, a long string of letters and digits.
+
+Treat the key like a password. Do not write it in scripts, notebooks or
+repositories that others can read.
+
+## Install the key
+
+`scopusid` reads the key from an environment variable called
+`ELSEVIER_API_KEY`. The simplest way to set it for good is the file `.Renviron`
+in your home directory, which R reads every time it starts.
+
+Open the file from R, creating it if it does not exist:
+
+```{r, eval = FALSE}
+path <- path.expand("~/.Renviron")
+if (!file.exists(path)) file.create(path)
+file.edit(path)
+```
+
+Add this line, with your key in place of `your_key`, and make sure the file ends
+with an empty line:
+
+```
+ELSEVIER_API_KEY=your_key
+```
+
+Save the file and **restart R**. Then check that the key is found. This prints
+`TRUE` without showing the key:
+
+```{r, eval = FALSE}
+nzchar(Sys.getenv("ELSEVIER_API_KEY"))
+```
+
+You can also keep the key in a `.Renviron` file inside a project. In that case R
+ignores the one in your home directory when it starts from that project. Exclude
+the project file from version control, for example by listing it in
+`.gitignore`.
+
+## Test the key
+
+Run the first test from your institution's network:
+
+```{r, eval = FALSE}
+library(scopusid)
+fetch_record("S0034425717302900")
+```
+
+If the `status` column says `found`, you are ready to use `links_to_scopus()`.
+
+## Working outside your institution's network
+
+Elsevier recognises subscribers mainly by the IP address of their network. The
+same key can therefore work in the office and fail at home. Access through a
+proxy is not supported. A VPN helps only if it sends your traffic to Elsevier
+through your institution's network.
+
+The alternative is an **institutional token**, a second code that proves your
+affiliation wherever you are. You cannot create it yourself: ask Elsevier's
+support, linked from <https://dev.elsevier.com/support.html>, possibly through
+your library.
+
+Store the token in `.Renviron` next to the key:
+
+```
+ELSEVIER_INSTTOKEN=your_token
+```
+
+and pass it to the functions that query the API:
+
+```{r, eval = FALSE}
+links_to_scopus(links, insttoken = get_api_key("ELSEVIER_INSTTOKEN"))
+```
+
+## If something goes wrong
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| Error: `ELSEVIER_API_KEY is not set` | R does not find the key | Check the name of the variable, look for a second `.Renviron` in the project, then restart R |
+| `unauthorized` | The key is mistyped, or your network is not recognised | Copy the key again, then try from your institution's network |
+| `forbidden` | The key is valid but has no access to the data | Ask your library whether the institution subscribes to Scopus |
+| `not_found` | The document is not in Scopus, or not yet | Search for the title on Scopus; recent articles take time to appear |
+| `quota_exceeded` | You have used up your requests | Wait for the weekly reset, then run the remaining links |
+| `connection_error` | The API cannot be reached | Check your connection, firewall and proxy settings |
+
+The two access errors overlap: a missing subscription can show up as either
+`unauthorized` or `forbidden`.
+
+## Limits and terms of use
+
+- **Quota.** By default a key allows 10,000 requests per week to the API used by
+  this package. `scopusid` makes one request for each distinct document, more
+  only if a request has to be repeated, and at most 5 per second.
+- **Use of the data.** Elsevier's policy for academic research asks you to name
+  Scopus as the source and restricts how you may keep and share the data. Read
+  <https://dev.elsevier.com/policy.html> before you publish a table of results.

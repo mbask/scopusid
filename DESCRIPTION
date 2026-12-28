@@ -1,0 +1,25 @@
+Package: scopusid
+Title: Look Up Scopus IDs from ScienceDirect Links
+Version: 0.2.1
+Authors@R: 
+    person("Marco", "Bascietto", email = "marco.bascietto@crea.gov.it",
+           role = c("aut", "cre")),
+    person("CREA", role = "cph"))
+Description: Extracts the Publisher Item Identifier (PII) from ScienceDirect
+    links and queries the Elsevier Abstract Retrieval API to obtain the
+    matching Scopus ID, EID, DOI and title. Results are returned as a
+    'data.table' with one row per link. Queries require an Elsevier API key
+    and affiliation with an institution that subscribes to Scopus.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: curl, data.table, jsonlite, utils
+Suggests: knitr, rmarkdown, testthat (>= 3.1.7), withr
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+NeedsCompilation: no
+Packaged: 2026-12-28 14:03:23 UTC; root
+Author: Marco Bascietto [aut, cre]
+Maintainer: Marco Bascietto <marco.bascietto@crea.gov.it>

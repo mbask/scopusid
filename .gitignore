@@ -1,0 +1,22 @@
+# History files
+.Rhistory
+.Rapp.history
+
+# Session data
+.RData
+.Ruserdata
+
+# R package build artifacts
+build/
+*.tar.gz
+*.tgz
+
+# Generated vignettes
+inst/doc
+vignettes/*.html
+
+# RStudio / Posit
+.Rproj.user
+
+# macOS
+.DS_Store
