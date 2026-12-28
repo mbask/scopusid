@@ -3,6 +3,7 @@
 * New vignette, `vignette("worked-example")`, with two real articles and an
   explanation of all the results that `links_to_scopus()` can return.
 * The examples use an article verified to be in Scopus.
+* The test suite uses tinytest in place of testthat.
 
 # scopusid 0.2.0
 

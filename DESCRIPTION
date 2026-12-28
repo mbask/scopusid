@@ -2,9 +2,9 @@ Package: scopusid
 Title: Look Up Scopus IDs from ScienceDirect Links
 Version: 0.2.1
 Authors@R: 
-    person("Marco", "Bascietto", email = "marco.bascietto@crea.gov.it",
-           role = c("aut", "cre")),
-    person("CREA", role = "cph"))
+    c(person("Marco", "Bascietto", email = "marco.bascietto@crea.gov.it",
+             role = c("aut", "cre")),
+      person("CREA", role = "cph"))
 Description: Extracts the Publisher Item Identifier (PII) from ScienceDirect
     links and queries the Elsevier Abstract Retrieval API to obtain the
     matching Scopus ID, EID, DOI and title. Results are returned as a
@@ -14,9 +14,8 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: curl, data.table, jsonlite, utils
-Suggests: knitr, rmarkdown, testthat (>= 3.1.7), withr
+Suggests: knitr, rmarkdown, tinytest
 VignetteBuilder: knitr
-Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1
 NeedsCompilation: no

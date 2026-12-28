@@ -63,10 +63,17 @@ every result, see `vignette("worked-example", package = "scopusid")`.
 
 ```r
 devtools::document()
-devtools::test()
 devtools::check()
 ```
 
-The tests use simulated responses: they need neither a key nor a connection.
+To run the tests alone, with the package loaded:
+
+```r
+pkgload::load_all()
+tinytest::run_test_dir()
+```
+
+The tests use tinytest and simulated responses: they need neither a key nor a
+connection.
 
 This package is not affiliated with or endorsed by Elsevier.
