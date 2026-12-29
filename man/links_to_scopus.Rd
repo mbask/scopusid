@@ -4,7 +4,7 @@
 \alias{links_to_scopus}
 \title{Look up Scopus IDs from ScienceDirect links}
 \usage{
-links_to_scopus(url, api_key = get_api_key(), insttoken = NULL)
+links_to_scopus(url, api_key = read_credential(), insttoken = NULL)
 }
 \arguments{
 \item{url}{Character vector of ScienceDirect links.}

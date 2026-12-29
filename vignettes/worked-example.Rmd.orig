@@ -1,0 +1,258 @@
+---
+title: "A worked example, with all possible results explained"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{A worked example, with all possible results explained}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<!-- worked-example.Rmd is generated from worked-example.Rmd.orig: edit only the
+latter. The README explains how to update the vignette. -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(width = 90)
+
+# Replay responses instead of calling the API, so that every outcome can be shown.
+# This replaces functions of the loaded package: always run it in a new R session.
+# `records` is a named list: PII -> HTTP status, or metadata.
+replay <- function(records) {
+  answer <- function(url, headers) {
+    record <- records[[sub("\\?.*$", "", basename(url))]]
+    if (is.null(record)) {
+      warning("Connection failed: Could not resolve host: api.elsevier.com",
+              call. = FALSE)
+      return(NULL)
+    }
+    if (is.numeric(record)) return(list(status_code = record, content = raw()))
+    body <- list(`abstracts-retrieval-response` = list(coredata = record))
+    json <- jsonlite::toJSON(body, auto_unbox = TRUE)
+    list(status_code = 200L, content = charToRaw(enc2utf8(json)))
+  }
+  utils::assignInNamespace("perform_request", answer, ns = "scopusid")
+}
+utils::assignInNamespace("retry_delay", function(tries) 0, ns = "scopusid")
+
+# Metadata checked on Scopus and ScienceDirect on 28 December 2026
+earth_engine <- list(
+  `dc:identifier` = "SCOPUS_ID:85021781951",
+  eid = "2-s2.0-85021781951",
+  `prism:doi` = "10.1016/j.rse.2017.06.031",
+  `dc:title` = "Google Earth Engine: Planetary-scale geospatial analysis for everyone"
+)
+replay(list(S138993412600300X = 404L, S0034425717302900 = earth_engine))
+Sys.setenv(ELSEVIER_API_KEY = "not-a-real-key")
+```
+
+<style>
+.wrap td:not(:first-child) { overflow-wrap: anywhere; }
+</style>
+
+This vignette looks up two real articles and then goes through everything
+`links_to_scopus()` can return. You need an Elsevier API key and an institution
+that subscribes to Scopus: see `vignette("api-key", package = "scopusid")`.
+
+The articles and their data are real, as checked on the Scopus website on
+28 December 2026. The output was prepared in advance by replaying those data, not
+by querying the API, and the failures shown further down are simulated. If you
+run the code, your results may differ, above all for the first article.
+
+## The links
+
+We start from four links, as they might come from a reference list:
+
+```{r}
+library(scopusid)
+library(data.table)
+
+links <- c(
+  # an article published online on the day of the lookup
+  "https://www.sciencedirect.com/science/article/pii/S138993412600300X",
+  # a well-known article from 2017
+  "https://www.sciencedirect.com/science/article/pii/S0034425717302900",
+  # the same article, from the page of its abstract
+  "https://www.sciencedirect.com/science/article/abs/pii/S0034425717302900",
+  # again the same article, but as a DOI
+  "https://doi.org/10.1016/j.rse.2017.06.031"
+)
+```
+
+If the links are in a text file, one per line, use `read_links("links.txt")`.
+
+The first step is local and needs no key. `extract_pii()` finds the identifier
+that ScienceDirect uses in its addresses:
+
+```{r}
+extract_pii(links)
+```
+
+The last link gives `NA`, because a DOI does not contain the PII. Note the `X` at
+the end of the first PII: it is a check digit, not a typing error.
+
+## The lookup
+
+`links_to_scopus()` extracts the PIIs and queries the API:
+
+```{r}
+res <- links_to_scopus(links)
+res[, .(pii, status, scopus_id)]
+```
+
+There is one row per link, in the original order. The four links gave three
+different results:
+
+- **Row 1, `not_found`.** The article is on ScienceDirect but not yet in Scopus.
+  New articles appear there with some delay. The link is right, and the same
+  lookup should succeed later.
+- **Rows 2 and 3, `found`.** Two links to the same article have the same Scopus
+  ID. The API was queried only once.
+- **Row 4, `no_pii`.** The link was not looked up, although the article is in
+  Scopus. Use its ScienceDirect link instead.
+
+## The columns
+
+Here are the first two rows in full, turned on their side:
+
+::: {.wrap}
+```{r, echo = FALSE}
+knitr::kable(t(res[1:2]), col.names = c("Row 1", "Row 2"))
+```
+:::
+
+This is what each column contains:
+
+| Column | Content | When it is `NA` |
+|---|---|---|
+| `url` | The link, as you gave it | Only if the input was `NA` |
+| `pii` | The identifier used by ScienceDirect | The link contains no PII |
+| `doi` | The DOI recorded in Scopus | Status is not `found`, or Scopus has no DOI |
+| `scopus_id` | The Scopus ID, as text | Status is not `found` |
+| `eid` | The Scopus ID preceded by `2-s2.0-` | Status is not `found` |
+| `title` | The title recorded in Scopus | Status is not `found` |
+| `status` | The outcome of the lookup | Never |
+| `scopus_url` | The address of the page on Scopus | Status is not `found` |
+
+All metadata come from Scopus. This is why row 1 has no DOI, even though the
+article has one: `10.1016/j.forpol.2026.103994`.
+
+## The status values
+
+Always check `status` before using the results. It takes one of these values:
+
+| Status | Meaning | Other links | What to do |
+|---|---|---|---|
+| `found` | The record was retrieved | Continue | Nothing |
+| `no_pii` | The link contains no PII | Continue | Find the ScienceDirect link |
+| `not_found` | The document is not in Scopus, or not yet | Continue | Try again in a few weeks |
+| `forbidden` | The key is valid but has no access to the record | Continue | Check your institution's subscription |
+| `connection_error` | The API could not be reached | Continue | Check the network, then try again |
+| `http_NNN` | Another HTTP error, such as `http_500` | Continue | Try again later |
+| `unauthorized` | The key, or your network, was not accepted | **Stop** | Check the key, then try from your institution's network |
+| `quota_exceeded` | The key has used up its requests | **Stop** | Wait for the weekly reset |
+| `not_attempted` | Not queried, because the lookup had stopped | n/a | Solve the problem, then try again |
+
+Most failures concern a single document, and the lookup goes on with the others.
+The two marked **Stop** would repeat for every document, so the lookup ends there
+and keeps what it has.
+
+### Failures that stop the lookup
+
+When the key is rejected, a warning says how far the lookup went. The remaining
+documents are marked `not_attempted`:
+
+```{r, include = FALSE}
+replay(list(S138993412600300X = 401L, S0034425717302900 = earth_engine))
+```
+
+```{r}
+links_to_scopus(links)[, .(pii, status)]
+```
+
+`no_pii` is still there, because it does not depend on the API.
+
+The quota can run out halfway through a long list. The records retrieved up to
+that point are kept. In this example it happens at the second document:
+
+```{r, include = FALSE}
+replay(list(S0034425717302900 = earth_engine, S138993412600300X = 429L))
+```
+
+```{r}
+links_to_scopus(rev(links))[, .(pii, status, scopus_id)]
+```
+
+Before giving up with `quota_exceeded`, each request is tried three times, since
+the same error also signals too many requests in a short time.
+
+### Failures that do not stop the lookup
+
+If the API cannot be reached, there is a warning for each document affected:
+
+```{r, include = FALSE}
+replay(list(S0034425717302900 = earth_engine))
+```
+
+```{r}
+links_to_scopus(links)[, .(pii, status)]
+```
+
+`forbidden` and `http_NNN` give no warning and appear only in the `status`
+column:
+
+```{r, include = FALSE}
+replay(list(S138993412600300X = 403L, S0034425717302900 = 500L))
+```
+
+```{r}
+links_to_scopus(links)[, .(pii, status)]
+```
+
+### A missing key
+
+A missing key is an error, not a status, and no table is returned:
+
+```{r, include = FALSE}
+Sys.unsetenv("ELSEVIER_API_KEY")
+```
+
+```{r, error = TRUE}
+links_to_scopus(links)
+```
+
+```{r, include = FALSE}
+Sys.setenv(ELSEVIER_API_KEY = "not-a-real-key")
+replay(list(S138993412600300X = 404L, S0034425717302900 = earth_engine))
+```
+
+## Using the results
+
+Count the outcomes first:
+
+```{r}
+res[, .N, by = status]
+```
+
+Then keep the documents that were found, one row each:
+
+```{r}
+unique(res[status == "found", .(pii, doi, scopus_id)])
+```
+
+Later, look up again only the links worth a second try. The new rows go to the
+bottom of the table:
+
+```{r, eval = FALSE}
+retry <- res[!status %in% c("found", "no_pii"), url]
+res <- rbind(res[!url %in% retry], links_to_scopus(retry))
+```
+
+To save the table and read it back, keep the IDs as text:
+
+```{r, eval = FALSE}
+write_results(res, "scopus_ids.csv")
+res <- fread("scopus_ids.csv", colClasses = "character", na.strings = "")
+```
+
+Before you publish a table like this one, read Elsevier's policy on the use of
+Scopus data: <https://dev.elsevier.com/policy.html>.

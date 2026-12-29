@@ -9,7 +9,7 @@
 #'
 #' @examplesIf nzchar(Sys.getenv("ELSEVIER_API_KEY"))
 #' fetch_record("S0034425717302900")
-fetch_record <- function(pii, api_key = get_api_key(), insttoken = NULL) {
+fetch_record <- function(pii, api_key = read_credential(), insttoken = NULL) {
   resp <- request_with_retry(build_url(pii), build_headers(api_key, insttoken))
   response_to_record(pii, resp)
 }
@@ -31,7 +31,7 @@ fetch_record <- function(pii, api_key = get_api_key(), insttoken = NULL) {
 #'
 #' @examplesIf nzchar(Sys.getenv("ELSEVIER_API_KEY"))
 #' fetch_records(c("S0034425717302900", "S0034425717302900"))
-fetch_records <- function(pii, api_key = get_api_key(), insttoken = NULL) {
+fetch_records <- function(pii, api_key = read_credential(), insttoken = NULL) {
   pii <- unique(pii[!is.na(pii)])
   records <- vector("list", length(pii))
   for (i in seq_along(pii)) {
@@ -97,7 +97,7 @@ fetch_records <- function(pii, api_key = get_api_key(), insttoken = NULL) {
 #'   "https://www.sciencedirect.com/science/article/pii/S0034425717302900",
 #'   "https://www.example.org"
 #' ))
-links_to_scopus <- function(url, api_key = get_api_key(), insttoken = NULL) {
+links_to_scopus <- function(url, api_key = read_credential(), insttoken = NULL) {
   # Fail early if the key is missing, even when no link contains a PII
   force(api_key)
   links <- data.table(url = url, pii = extract_pii(url))

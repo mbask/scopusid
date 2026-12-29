@@ -19,11 +19,12 @@ the key: `vignette("api-key", package = "scopusid")`.
 ## Installation
 
 ```r
-install.packages(c("curl", "data.table", "jsonlite"))
-install.packages("scopusid_0.2.1.tar.gz", repos = NULL, type = "source")
+install.packages(c("remotes", "knitr", "rmarkdown"))
+remotes::install_github("mbask/scopusid", build_vignettes = TRUE)
 ```
 
-These three packages have no further dependencies.
+`knitr` and `rmarkdown` are needed only to build the vignettes. The package itself
+uses `curl`, `data.table` and `jsonlite`, which have no further dependencies.
 
 ## Usage
 
@@ -75,5 +76,13 @@ tinytest::run_test_dir()
 
 The tests use tinytest and simulated responses: they need neither a key nor a
 connection.
+
+The vignette `worked-example.Rmd` holds stored output and is generated from
+`worked-example.Rmd.orig`. Edit the latter, install the package, and run this in a
+terminal, from the package folder:
+
+```
+Rscript -e 'knitr::knit("vignettes/worked-example.Rmd.orig", "vignettes/worked-example.Rmd")'
+```
 
 This package is not affiliated with or endorsed by Elsevier.

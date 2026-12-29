@@ -4,7 +4,7 @@
 \alias{fetch_records}
 \title{Fetch the Scopus records of several PIIs}
 \usage{
-fetch_records(pii, api_key = get_api_key(), insttoken = NULL)
+fetch_records(pii, api_key = read_credential(), insttoken = NULL)
 }
 \arguments{
 \item{pii}{Vector of PIIs. Duplicates and \code{NA} are ignored.}

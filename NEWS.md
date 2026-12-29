@@ -1,3 +1,11 @@
+# scopusid 0.3.0
+
+* `get_api_key()` is now called `read_credential()`, because `rscopus` has a
+  function with the old name. It also reads the institutional token.
+* The vignette `worked-example` holds stored output, so building the package no
+  longer replaces any of its functions.
+* `DESCRIPTION` follows the CRAN conventions and links to the repository.
+
 # scopusid 0.2.1
 
 * New vignette, `vignette("worked-example")`, with two real articles and an

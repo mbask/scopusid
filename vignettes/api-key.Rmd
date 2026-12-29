@@ -125,7 +125,7 @@ ELSEVIER_INSTTOKEN=your_token
 and pass it to the functions that query the API:
 
 ```{r, eval = FALSE}
-links_to_scopus(links, insttoken = get_api_key("ELSEVIER_INSTTOKEN"))
+links_to_scopus(links, insttoken = read_credential("ELSEVIER_INSTTOKEN"))
 ```
 
 ## If something goes wrong

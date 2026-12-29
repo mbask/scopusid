@@ -2,25 +2,27 @@
 api_base_url <- "https://api.elsevier.com"
 
 
-#' Read the Elsevier API key from an environment variable
+#' Read an Elsevier credential from an environment variable
 #'
-#' To request a key and store it, see
+#' Reads the API key or, with another value of `var`, the institutional token.
+#' To request them and store them, see
 #' `vignette("api-key", package = "scopusid")`.
 #'
 #' @param var Name of the environment variable.
 #'
-#' @return The key, as a string. An error is raised if the variable is not set.
+#' @return The credential, as a string. An error is raised if the variable is not
+#'   set.
 #' @export
 #'
 #' @examplesIf nzchar(Sys.getenv("ELSEVIER_API_KEY"))
-#' key <- get_api_key()
-get_api_key <- function(var = "ELSEVIER_API_KEY") {
-  key <- Sys.getenv(var)
-  if (!nzchar(key)) {
+#' key <- read_credential()
+read_credential <- function(var = "ELSEVIER_API_KEY") {
+  credential <- Sys.getenv(var)
+  if (!nzchar(credential)) {
     stop("Environment variable ", var, " is not set.\n",
          "See vignette(\"api-key\", package = \"scopusid\")", call. = FALSE)
   }
-  key
+  credential
 }
 
 

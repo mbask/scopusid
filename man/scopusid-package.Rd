@@ -4,12 +4,25 @@
 \name{scopusid-package}
 \alias{scopusid}
 \alias{scopusid-package}
-\title{scopusid: Look Up Scopus IDs from ScienceDirect Links}
+\title{scopusid: Look Up 'Scopus' IDs from 'ScienceDirect' Links}
 \description{
-Extracts the Publisher Item Identifier (PII) from ScienceDirect links and queries the Elsevier Abstract Retrieval API to obtain the matching Scopus ID, EID, DOI and title. Results are returned as a 'data.table' with one row per link. Queries require an Elsevier API key and affiliation with an institution that subscribes to Scopus.
+Extracts the Publisher Item Identifier (PII) from 'ScienceDirect' links and queries the Elsevier Abstract Retrieval 'API' \url{https://dev.elsevier.com/sc_apis.html} to obtain the matching 'Scopus' identifier, Digital Object Identifier (DOI) and title. Results are returned as a 'data.table' with one row per link and the outcome of each lookup. Queries require an 'API' key and affiliation with an institution that subscribes to 'Scopus'. This package is not affiliated with or endorsed by Elsevier.
+}
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/mbask/scopusid}
+  \item Report bugs at \url{https://github.com/mbask/scopusid/issues}
+}
+
 }
 \author{
-\strong{Maintainer}: Marco Bascietto \email{change.me@example.org}
+\strong{Maintainer}: Marco Bascietto \email{marco.bascietto@crea.gov.it}
+
+Other contributors:
+\itemize{
+  \item CREA [copyright holder]
+}
 
 }
 \keyword{internal}

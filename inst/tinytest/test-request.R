@@ -12,11 +12,11 @@ pace_requests <- ns$pace_requests
 # The mocking helpers live in a separate file, sourced on demand
 source("helper-mock.R", local = TRUE)
 
-# get_api_key() reads the variable or fails
+# read_credential() reads the variable or fails
 # tinytest restores the environment variables at the end of the file
 Sys.setenv(TEST_KEY = "abc", TEST_EMPTY = "")
-expect_equal(get_api_key("TEST_KEY"), "abc")
-expect_error(get_api_key("TEST_EMPTY"), "TEST_EMPTY is not set")
+expect_equal(read_credential("TEST_KEY"), "abc")
+expect_error(read_credential("TEST_EMPTY"), "TEST_EMPTY is not set")
 
 # build_url() targets the PII endpoint
 expect_equal(

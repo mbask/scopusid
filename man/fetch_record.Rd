@@ -4,7 +4,7 @@
 \alias{fetch_record}
 \title{Fetch the Scopus record of a single PII}
 \usage{
-fetch_record(pii, api_key = get_api_key(), insttoken = NULL)
+fetch_record(pii, api_key = read_credential(), insttoken = NULL)
 }
 \arguments{
 \item{pii}{PII of the document (a single value).}
